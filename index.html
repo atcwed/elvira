@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario de Pastillas del Abuelo 💊</title>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // Configuración de Firebase (tu proyecto)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAIL_YNhxBzn16bRW8VRvw7vBP812lN8pM",
+      authDomain: "inventarioabuela-db48f.firebaseapp.com",
+      projectId: "inventarioabuela-db48f",
+      storageBucket: "inventarioabuela-db48f.firebasestorage.app",
+      messagingSenderId: "59938878894",
+      appId: "1:59938878894:web:a31b673d2ed9b5b759043f",
+      measurementId: "G-PVFKXM4CKM"
+    };
+
+    // Inicializar Firebase y Firestore
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Cargar inventario desde la base de datos
+    async function cargarInventario() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      const querySnapshot = await getDocs(collection(db, "pastillas"));
+      querySnapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const li = document.createElement("li");
+        li.textContent = `${data.nombre} - Cantidad: ${data.cantidad}`;
+        const btn = document.createElement("button");
+        btn.textContent = "❌";
+        btn.onclick = async () => {
+          await deleteDoc(doc(db, "pastillas", docSnap.id));
+          cargarInventario();
+        };
+        li.appendChild(btn);
+        lista.appendChild(li);
+      });
+    }
+
+    // Agregar una nueva pastilla
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("agregar").addEventListener("click", async () => {
+        const nombre = document.getElementById("nombre").value;
+        const cantidad = document.getElementById("cantidad").value;
+        if (nombre && cantidad) {
+          await addDoc(collection(db, "pastillas"), { nombre, cantidad });
+          document.getElementById("nombre").value = "";
+          document.getElementById("cantidad").value = "";
+          cargarInventario();
+        }
+      });
+      cargarInventario();
+    });
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    li {
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    li button {
+      background: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <h1>💊 Inventario de Pastillas del Abuelo</h1>
+  <div>
+    <input id="nombre" placeholder="Nombre de la pastilla" />
+    <input id="cantidad" type="number" placeholder="Cantidad" />
+    <button id="agregar">Agregar</button>
+  </div>
+  <ul id="lista"></ul>
+</body>
+</html>
